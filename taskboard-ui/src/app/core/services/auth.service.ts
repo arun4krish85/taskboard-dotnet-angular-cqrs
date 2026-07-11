@@ -20,6 +20,7 @@ export class AuthService {
   constructor(private http: HttpClient) {}
 
   login(email: string, password: string): Observable<LoginResponse> {
+    debugger;
     return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, { email, password });
   }
 

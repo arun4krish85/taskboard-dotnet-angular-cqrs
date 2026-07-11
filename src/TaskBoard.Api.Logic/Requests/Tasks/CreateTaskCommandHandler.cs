@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Http;
 using TaskBoard.Api.Logic.Models;
 using TaskBoard.Domain.Events;
+using TaskBoard.Domain.Entities;
 using TaskBoard.Infrastructure;
 using TaskBoard.Infrastructure.Events;
 using TaskBoard.Infrastructure.Repositories;
@@ -30,7 +31,7 @@ public class CreateTaskCommandHandler : IRequestHandler<CreateTaskCommand, TaskI
         _taskHistoryRepository = taskHistoryRepository;
         _eventPublisher = eventPublisher;
         _connectionFactory = connectionFactory;
-        _httpContextAccessor = httpContextAccessor;
+        _httpContextAccessor = httpContextAccessor; 
         _mapper = mapper;
     }
 

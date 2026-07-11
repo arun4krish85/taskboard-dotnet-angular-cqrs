@@ -63,7 +63,7 @@ export class TaskBoardComponent implements OnInit, OnDestroy {
       map(tasks => tasks.filter(t => t.status === 'Todo'))
     );
     this.inProgressTasks$ = allTasks$.pipe(
-      map(tasks => tasks.filter(t => t.status === 'InProgress'))
+      map(tasks => tasks.filter(t => t.status === 'In Progress'))
     );
     this.reviewTasks$ = allTasks$.pipe(
       map(tasks => tasks.filter(t => t.status === 'Review'))
@@ -84,6 +84,7 @@ export class TaskBoardComponent implements OnInit, OnDestroy {
   }
 
   switchToList(): void {
+    debugger;
     this.router.navigate(['/projects', this.projectId, 'tasks']);
   }
 

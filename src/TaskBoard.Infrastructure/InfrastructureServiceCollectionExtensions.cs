@@ -23,6 +23,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ITaskRepository>(_ => new TaskRepository(connectionString));
         services.AddScoped<INotificationRepository>(_ => new NotificationRepository(connectionString));
         services.AddScoped<IDomainEventOutboxRepository>(_ => new DomainEventOutboxRepository(connectionString));
+        services.AddScoped<ITaskHistoryRepository>(_ => new TaskHistoryRepository(connectionString));
 
         // Cache/Redis
         services.AddSingleton<IInMemoryRedis, InMemoryRedis>();
