@@ -46,7 +46,7 @@ public class TaskAssignedEventHandler
             evt.OccurredAt.ToString("O"));
 
         var hasChanged = await _changeDetection.HasChangedAsync(evt.TaskId, "TaskAssigned", hash);
-        if (hasChanged)
+        if (!hasChanged)
         {
             _logger.LogInformation("Duplicate TaskAssignedEvent for task {TaskId}, skipping.", evt.TaskId);
             return;
