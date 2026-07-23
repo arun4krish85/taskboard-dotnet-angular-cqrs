@@ -4,6 +4,15 @@ public record AssigneeDto(Guid UserId, string FullName);
 
 public record CreatedByDto(Guid UserId, string FullName);
 
+//Comments Dto
+public record CommentDto(
+    Guid Id,
+    Guid TaskItemId,
+    Guid UserId,
+    string CommenterName,
+    string Content,
+    DateTime DateCreated);
+
 public class TaskHistoryDto
 {
     public string Action { get; set; } = string.Empty;

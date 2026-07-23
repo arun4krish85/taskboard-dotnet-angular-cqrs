@@ -1,6 +1,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using System.Formats.Asn1;
 using TaskBoard.Api.Logic.Requests.Tasks;
+using TaskBoard.Domain.Entities;
 
 namespace TaskBoard.Api.Controllers;
 
@@ -132,6 +134,23 @@ public class TasksController : ControllerBase
         });
         return Ok(result);
     }
+
+    [HttpPost("api/projects/{projectId:guid}/tasks/{taskId:guid}/comments")]
+    public async Task<IActionResult> InsertTaskComment(Guid taskId, [FromBody]AddCommentCommand request)
+    {
+        var comment = new AddCommentCommand(taskId, request.Content);
+       
+        var result = await _mediator.Send(comment);
+        return Ok(result);
+    }
+
+    [HttpGet("api/projects/{projectId:guid}/tasks/{taskId:guid}/comments")]
+    public async Task<IActionResult> GetComments(Guid projectId, Guid taskId)
+    {
+        var result = await _mediator.Send(new GetCommentsQuery { TaskId = taskId });
+        return Ok(result);
+    }
+
 }
 
 public record CreateTaskRequest(
@@ -150,3 +169,5 @@ public record UpdateTaskRequest(
     int RowVersion);
 
 public record AssignTaskRequest(Guid UserId);
+
+public record InsertTaskComment(string Content);

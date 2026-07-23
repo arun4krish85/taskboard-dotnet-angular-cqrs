@@ -47,5 +47,14 @@ public class TaskBoardMappingProfile : Profile
             .ForMember(dest => dest.CreatedBy, opt => opt.MapFrom(src => new CreatedByDto(
                 src.CreatedByUserId,
                 src.CreatedByFullName ?? string.Empty)));
+
+        // TaskComment -> CommentDto
+        CreateMap<TaskComment,CommentDto>()
+            .ForCtorParam("Id", opt => opt.MapFrom(src => src.Id))
+            .ForCtorParam("TaskItemId", opt => opt.MapFrom(src => src.TaskItemId))
+            .ForCtorParam("UserId", opt => opt.MapFrom(src => src.UserId))
+            .ForCtorParam("CommenterName", opt => opt.MapFrom(src => src.CommenterName))
+            .ForCtorParam("Content", opt => opt.MapFrom(src => src.Content))
+            .ForCtorParam("DateCreated", opt => opt.MapFrom(src => src.DateCreated));
     }
 }

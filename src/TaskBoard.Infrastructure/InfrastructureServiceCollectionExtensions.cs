@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TaskBoard.Domain.Entities;
 using TaskBoard.Infrastructure.Auth;
 using TaskBoard.Infrastructure.Cache;
 using TaskBoard.Infrastructure.Events;
@@ -24,6 +25,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<INotificationRepository>(_ => new NotificationRepository(connectionString));
         services.AddScoped<IDomainEventOutboxRepository>(_ => new DomainEventOutboxRepository(connectionString));
         services.AddScoped<ITaskHistoryRepository>(_ => new TaskHistoryRepository(connectionString));
+        services.AddScoped<ITaskCommentRepository>(_ => new TaskCommentRepository(connectionString)); 
 
         // Cache/Redis
         services.AddSingleton<IInMemoryRedis, InMemoryRedis>();

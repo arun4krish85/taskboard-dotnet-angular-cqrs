@@ -7,4 +7,5 @@ public class TaskComment
     public Guid UserId { get; set; }
     public string Content { get; set; } = string.Empty;
     public DateTime DateCreated { get; set; }
+    public string CommenterName { get; set; } = string.Empty;
 }
