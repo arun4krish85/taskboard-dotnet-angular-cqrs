@@ -149,6 +149,42 @@ export class TasksEffects {
     )
   );
 
+  loadTaskComments$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TasksActions.loadTaskComments),
+      switchMap(({ projectId, taskId }) => {
+        return this.taskService.getTaskComments(projectId, taskId).pipe(
+          map(taskComments => TasksActions.loadTaskCommentsSuccess({ taskComments })),
+          catchError(err =>
+            of(
+              TasksActions.loadTaskCommentsFailure({
+                error: err.error?.message || 'Failed to load task comments'
+              })
+            )
+          )
+        );
+      })
+    )
+  );
+
+  addTaskComment$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TasksActions.addTaskComment),
+      switchMap(({ projectId, taskId, content }) =>
+        this.taskService.createTaskComment(projectId, taskId, content).pipe(
+          map(comment => TasksActions.addTaskCommentSuccess({ comment })), 
+          catchError(err =>
+            of(
+              TasksActions.addTaskCommentFailure({
+                error: err.error?.message || 'Failed to add task comment'
+                })
+          )
+        )
+      )
+    )
+  )
+);
+
   constructor(
     private readonly actions$: Actions,
     private readonly taskService: TaskService

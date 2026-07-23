@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { TaskItem, TaskItemDetail } from '../../core/models/task-item.model';
+import { TaskItem, TaskItemDetail, TaskComment } from '../../core/models/task-item.model';
 import { PagedResult } from '../../core/models/paged-result.model';
 
 export const loadTasks = createAction(
@@ -121,3 +121,40 @@ export const unassignTaskFailure = createAction(
 );
 
 export const clearSelectedTask = createAction('[Tasks] Clear Selected Task');
+
+// Task Comments Actions
+export const loadTaskComments = createAction(
+  '[Tasks] Load Task Comments',
+  props<{ projectId: string; taskId: string }>()
+);
+
+export const loadTaskCommentsSuccess = createAction(
+  '[Tasks] Load Task Comments Success',
+  props<{ taskComments: TaskComment[] }>()
+);
+
+export const loadTaskCommentsFailure = createAction(
+  '[Tasks] Load Task Comments Failure',
+  props<{ error: string }>()
+);    
+
+export const addTaskComment = createAction(
+  '[Tasks] Add Task Comment',
+  props<{ projectId: string; taskId: string; content: string }>()
+);
+
+export const addTaskCommentSuccess = createAction(
+  '[Tasks] Add Task Comment Success',
+  props<{ comment: TaskComment }>()
+);
+
+export const addTaskCommentFailure = createAction(
+  '[Tasks] Add Task Comment Failure',
+  props<{ error: string }>()
+);
+
+export const selectCommentPosting = createAction(
+  '[Tasks] Set Comment Posting',
+  props<{ isPosting: boolean }>()
+);
+  

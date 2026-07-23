@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, viewChild } from '@angular/core';
 import { CommonModule, DatePipe, Location } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -16,26 +16,30 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { AppState } from '../../../store/app.state';
-import { loadTask, clearSelectedTask, deleteTask, assignTask, unassignTask } from '../../../store/tasks/tasks.actions';
+import { loadTask, clearSelectedTask, deleteTask, assignTask, unassignTask, addTaskComment,loadTaskComments } from '../../../store/tasks/tasks.actions';
 import {
   selectSelectedTask,
   selectTasksLoading,
-  selectTasksError
+  selectTasksError,
+  selectTaskComments,
+  selectCommentPosting
 } from '../../../store/tasks/tasks.selectors';
 import { loadProject } from '../../../store/projects/projects.actions';
 import { selectSelectedProject } from '../../../store/projects/projects.selectors';
-import { TaskItemDetail } from '../../../core/models/task-item.model';
+import { TaskItemDetail,TaskComment} from '../../../core/models/task-item.model';
 import { ProjectMember } from '../../../core/models/project.model';
 import { TaskFormComponent, TaskFormData } from '../task-form/task-form.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { TimeAgoPipe } from '../../../shared/pipes/time-ago.pipe';
 import { Router } from '@angular/router';
+import { FormsModule,NgModel } from '@angular/forms';
 
 @Component({
   selector: 'app-task-detail',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     DatePipe,
     RouterModule,
     MatCardModule,
@@ -49,7 +53,7 @@ import { Router } from '@angular/router';
     MatTooltipModule,
     MatSelectModule,
     MatFormFieldModule,
-    TimeAgoPipe
+    TimeAgoPipe,
   ],
   templateUrl: './task-detail.component.html',
   styleUrls: ['./task-detail.component.scss']
@@ -59,10 +63,17 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
   isLoading$: Observable<boolean>;
   error$: Observable<string | null>;
   availableMembers$!: Observable<ProjectMember[]>;
+  comments$: Observable<TaskComment[]>;
+  commentPosting$!: Observable<boolean>;
 
   projectId!: string;
   taskId!: string;
   showAddAssignee = false;
+  //Comments part 
+  newComment: string = '';
+
+  // Create a viewChild signal targeting the template variable
+  commentInput = viewChild<NgModel>('commentInput');
 
   private readonly destroy$ = new Subject<void>();
 
@@ -76,6 +87,8 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
     this.task$ = this.store.select(selectSelectedTask);
     this.isLoading$ = this.store.select(selectTasksLoading);
     this.error$ = this.store.select(selectTasksError);
+    this.comments$ = this.store.select(selectTaskComments);
+    this.commentPosting$ = this.store.select(selectCommentPosting);
   }
 
   ngOnInit(): void {
@@ -83,6 +96,7 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
     this.taskId = this.route.snapshot.paramMap.get('taskId') ?? '';
     this.store.dispatch(loadTask({ projectId: this.projectId, taskId: this.taskId }));
     this.store.dispatch(loadProject({ projectId: this.projectId }));
+    this.store.dispatch(loadTaskComments({ projectId: this.projectId, taskId: this.taskId }));    
 
     this.availableMembers$ = combineLatest([
       this.task$.pipe(filter((t): t is TaskItemDetail => t !== null)),
@@ -94,6 +108,17 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
         return project.members.filter(m => !assignedIds.has(m.userId));
       })
     );
+
+    // Watch the posting status stream
+    this.commentPosting$.pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(isPosting => {
+      // If it was posting and now it's done, clear the field!
+      if (!isPosting) {
+        this.newComment = '';
+      }
+    });
+
   }
 
   ngOnDestroy(): void {
@@ -137,6 +162,29 @@ export class TaskDetailComponent implements OnInit, OnDestroy {
         this.router.navigate(['/projects', this.projectId, 'tasks']);
       }
     });
+  }
+  
+ onPostComment(): void {
+  debugger;
+
+   // Because it's a Signal, we read its value by calling it like a function: commentInput()
+    const inputControl = this.commentInput();
+
+    // 1. Check if the string is empty or just blank spaces
+    if (!this.newComment || !this.newComment.trim()) {
+      if (inputControl) {
+        inputControl.control.markAsTouched();
+        inputControl.control.setErrors({ required: true }); // Explicitly force the error state
+      }
+      return; // Block the comment from being posted
+    }
+
+      this.store.dispatch(addTaskComment({
+      projectId: this.projectId,
+      taskId: this.taskId,
+      content: this.newComment.trim()
+    }));
+
   }
 
   getStatusClass(status: string): string {

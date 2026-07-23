@@ -27,3 +27,18 @@ export const selectTaskItems = createSelector(
   selectTasks,
   pagedResult => pagedResult?.items ?? []
 );
+
+export const selectTaskComments = createSelector(
+  selectTasksState,
+   state => state.taskComments
+);
+
+export const selectSelectedTaskComments = createSelector(
+  selectTasksState,
+  state => state.selectedTaskComments
+);
+
+export const selectCommentPosting = createSelector(
+  selectTasksState,
+  state => state.isCommentPosting
+);

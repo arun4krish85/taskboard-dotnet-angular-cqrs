@@ -29,3 +29,12 @@ export interface TaskItemDetail extends TaskItem {
   history: TaskHistoryItem[];
   rowVersion: number;
 }
+
+export interface TaskComment  { 
+  id: string;
+  taskItemId: string;
+  userId: string;
+  commenterName: string;
+  content: string;
+  dateCreated: string; // ISO string over the wire; format with DatePipe in template
+}

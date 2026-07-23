@@ -27,6 +27,15 @@ export interface TaskSearchParams {
   pageSize?: number;
 }
 
+export interface TaskComment {
+  id: string;
+  taskItemId: string;
+  userId: string;
+  commenterName: string;
+  content: string;
+  dateCreated: string; // ISO string over the wire; format with DatePipe in template
+}
+
 @Injectable({ providedIn: 'root' })
 export class TaskService {
   private readonly apiUrl = environment.apiUrl;
@@ -93,6 +102,21 @@ export class TaskService {
   deleteTask(projectId: string, taskId: string): Observable<void> {
     return this.http.delete<void>(
       `${this.apiUrl}/projects/${projectId}/tasks/${taskId}`
+    );
+  }
+
+  createTaskComment(projectId: string, taskId: string, content: string): Observable<TaskComment> {
+    debugger;
+    return this.http.post<TaskComment>(
+      `${this.apiUrl}/projects/${projectId}/tasks/${taskId}/comments`,
+      { content }
+    );
+  }
+
+  getTaskComments(projectId: string, taskId: string): Observable<TaskComment[]> {
+    debugger;
+    return this.http.get<TaskComment[]>(
+      `${this.apiUrl}/projects/${projectId}/tasks/${taskId}/comments`
     );
   }
 

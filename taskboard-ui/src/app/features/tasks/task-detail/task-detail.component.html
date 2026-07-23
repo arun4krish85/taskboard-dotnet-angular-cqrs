@@ -94,10 +94,81 @@
         </div>
         <p class="no-content" *ngIf="task.assignees.length === 0 && !showAddAssignee">No assignees.</p>
       </div>
+        
+      <mat-divider class="divider"></mat-divider>
+
+      <!-- Comments Section -->
+      <div class="comments-section">
+        <div class="section-header">
+          <h3>Comments</h3>
+        </div>
+       
+      <!-- Add comment input form -->
+        <div class="add-comment" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; width: 100%;">
+          
+          <mat-form-field appearance="outline" class="comment-input" style="width: 100%;">
+            <mat-label>Write a comment</mat-label>
+            <!-- Added id and reference targeting ngModel directly -->
+            <textarea
+              matInput
+              rows="3"
+              #commentInput="ngModel"
+              [(ngModel)]="newComment"
+              [disabled]="(commentPosting$ | async) ?? false"
+              maxlength="1000"
+              required
+              name="commentText"
+              (keydown.enter)="$event.stopPropagation()"
+              style="width: 100%;">
+            </textarea>
+            
+            <!-- Validation message displays if the field is empty and touched -->
+            <mat-error *ngIf="commentInput.errors?.['required'] && commentInput.touched">
+              Comment cannot be empty.
+            </mat-error>
+          </mat-form-field>
+          
+          <!-- Button container to align the button to the right side underneath -->
+          <div style="display: flex; justify-content: flex-end; margin-top: 4px;">
+            <button
+              mat-flat-button
+              color="primary"
+              class="post-comment-btn"
+              [disabled]="((commentPosting$ | async) ?? false)"
+              (click)="onPostComment(); commentInput.control.markAsUntouched()"
+              style="height: 40px; min-width: 100px;">
+              <mat-icon *ngIf="!((commentPosting$ | async) ?? false)">send</mat-icon>
+              <mat-spinner *ngIf="(commentPosting$ | async) ?? false" diameter="18" style="margin-right: 8px; display: inline-block; vertical-align: middle;"></mat-spinner>
+              <span>Post</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Render Comments using comments$ stream -->
+        <ng-container *ngIf="comments$ | async as commentsList">
+          <div class="comment-list" *ngIf="commentsList.length > 0; else noComments">
+            <div class="comment-item" *ngFor="let comment of commentsList">
+              <mat-icon class="comment-avatar">account_circle</mat-icon>
+              <div class="comment-body">
+                <div class="comment-meta">
+                  <span class="comment-author">{{ comment.commenterName }}</span>
+                  <span class="comment-time">{{ comment.dateCreated | date:'MMM d, y, h:mm a' }}</span>
+                </div>
+                <p class="comment-text">{{ comment.content }}</p>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #noComments>
+          <p class="no-content">No comments yet.</p>
+        </ng-template>
+      </div>
+
     </mat-card-content>
   </mat-card>
 
-  <!-- History -->
+  <!-- History Card -->
   <mat-card class="history-card" *ngIf="task.history.length > 0">
     <mat-card-header>
       <mat-card-title>History</mat-card-title>

@@ -1,11 +1,14 @@
 import { createReducer, on } from '@ngrx/store';
-import { TaskItem, TaskItemDetail } from '../../core/models/task-item.model';
+import { TaskItem, TaskItemDetail, TaskComment } from '../../core/models/task-item.model';
 import { PagedResult } from '../../core/models/paged-result.model';
 import * as TasksActions from './tasks.actions';
 
 export interface TasksState {
   tasks: PagedResult<TaskItem> | null;
   selectedTask: TaskItemDetail | null;
+  taskComments: TaskComment[];
+  selectedTaskComments: TaskComment | null;
+  isCommentPosting: boolean;
   isLoading: boolean;
   error: string | null;
 }
@@ -13,6 +16,9 @@ export interface TasksState {
 const initialState: TasksState = {
   tasks: null,
   selectedTask: null,
+  taskComments: [],
+  selectedTaskComments: null,
+  isCommentPosting: false,
   isLoading: false,
   error: null
 };
@@ -117,5 +123,31 @@ export const tasksReducer = createReducer(
     isLoading: false,
     error
   })),
-  on(TasksActions.clearSelectedTask, state => ({ ...state, selectedTask: null }))
+  on(TasksActions.clearSelectedTask, state => ({ ...state, selectedTask: null })),
+  on(TasksActions.addTaskComment, state => ({ ...state, isLoading: true, error: null })),
+  on(TasksActions.addTaskCommentSuccess, (state, { comment }) => ({
+    ...state,
+    taskComments: state.taskComments
+      ? [...state.taskComments, comment]
+      : [comment],
+    isLoading: false,
+    error: null
+  })),
+  on(TasksActions.addTaskCommentFailure, (state, { error }) => ({
+    ...state,
+    isLoading: false,
+    error
+  })),  
+  on(TasksActions.loadTaskComments, state => ({ ...state, isLoading: true, error: null })),
+    on(TasksActions.loadTaskCommentsSuccess, (state, { taskComments }) => ({
+      ...state,
+      taskComments,
+      isLoading: false,
+      error: null
+    })),
+    on(TasksActions.loadTaskCommentsFailure, (state, { error }) => ({
+      ...state,
+      isLoading: false,
+      error
+    })),
 );
