@@ -19,9 +19,9 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetProjects()
+    public async Task<IActionResult> GetProjects([FromQuery] bool includeArchived = false)
     {
-        var projects = await _mediator.Send(new GetProjectsQuery());
+        var projects = await _mediator.Send(new GetProjectsQuery { IncludeArchived = includeArchived });
         return Ok(projects);
     }
 
@@ -69,6 +69,20 @@ public class ProjectsController : ControllerBase
         };
         await _mediator.Send(command);
         return Ok(new { success = true });
+    }
+
+    [HttpPost("{id}/archive")]
+    public async Task<IActionResult> ArchiveProject(Guid id)
+    {
+        var result = await _mediator.Send(new ArchiveProjectCommand { ProjectId = id });
+        return result ? Ok() : NotFound();
+    }
+
+    [HttpPost("{id}/unarchive")]
+    public async Task<IActionResult> UnarchiveProject(Guid id)
+    {
+        var result = await _mediator.Send(new UnarchiveProjectCommand { ProjectId = id });
+        return result ? Ok() : NotFound();
     }
 }
 

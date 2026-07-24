@@ -11,12 +11,14 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';  
 import { AppState } from '../../../store/app.state';
 import { loadProjects, createProject } from '../../../store/projects/projects.actions';
 import {
   selectProjects,
   selectProjectsLoading,
-  selectProjectsError
+  selectProjectsError,
+  selectShowArchived
 } from '../../../store/projects/projects.selectors';
 import { Project } from '../../../core/models/project.model';
 import { CreateProjectDialogComponent } from './create-project-dialog.component';
@@ -34,13 +36,15 @@ import { CreateProjectDialogComponent } from './create-project-dialog.component'
     MatProgressSpinnerModule,
     MatDialogModule,
     MatTooltipModule,
-    MatChipsModule
+    MatChipsModule,
+    MatSlideToggleModule
   ],
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.scss']
 })
 export class ProjectListComponent implements OnInit, OnDestroy {
   projects$: Observable<Project[]>;
+  showArchived$: Observable<boolean>;
   isLoading$: Observable<boolean>;
   error$: Observable<string | null>;
 
@@ -53,12 +57,20 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     private readonly dialog: MatDialog
   ) {
     this.projects$ = this.store.select(selectProjects);
+    this.showArchived$ = this.store.select(selectShowArchived);
     this.isLoading$ = this.store.select(selectProjectsLoading);
     this.error$ = this.store.select(selectProjectsError);
   }
+  
+  onToggleShowArchived(): void {
+    this.store.dispatch({ type: '[Projects] Toggle Show Archived' });
+    this.store.select(selectShowArchived).pipe(takeUntil(this.destroy$)).subscribe(showArchived => {
+      this.store.dispatch(loadProjects({ includeArchived: showArchived }));
+    });
+  }
 
   ngOnInit(): void {
-    this.store.dispatch(loadProjects());
+    this.store.dispatch(loadProjects({ includeArchived: false }));
   }
 
   ngOnDestroy(): void {

@@ -10,8 +10,8 @@ export class ProjectsEffects {
   loadProjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.loadProjects),
-      switchMap(() =>
-        this.projectService.getProjects().pipe(
+      switchMap(({ includeArchived }) =>
+        this.projectService.getProjects(includeArchived).pipe(
           map(projects => ProjectsActions.loadProjectsSuccess({ projects })),
           catchError(err =>
             of(
@@ -60,6 +60,42 @@ export class ProjectsEffects {
       )
     )
   );
+
+  archiveProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.archiveProject),
+      switchMap(({ projectId }) =>
+        this.projectService.archiveProject(projectId).pipe(
+          map(() => ProjectsActions.archiveProjectSuccess({ projectId })),
+          catchError(err =>
+            of(
+              ProjectsActions.archiveProjectFailure({
+                error: err.error?.message || 'Failed to archive project'
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  unarchiveProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.unarchiveProject),
+      switchMap(({ projectId }) =>
+        this.projectService.unarchiveProject(projectId).pipe(
+          map(() => ProjectsActions.unarchiveProjectSuccess({ projectId })),
+          catchError(err =>
+            of(
+              ProjectsActions.unarchiveProjectFailure({
+                error: err.error?.message || 'Failed to unarchive project'
+              })
+            )
+          )
+        )
+      )
+    )
+  );  
 
   constructor(
     private readonly actions$: Actions,

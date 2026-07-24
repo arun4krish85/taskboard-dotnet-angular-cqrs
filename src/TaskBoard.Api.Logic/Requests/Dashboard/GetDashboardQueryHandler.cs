@@ -39,7 +39,7 @@ public class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery, Dashb
                                      .Any(r => r.Trim().Equals("Admin", StringComparison.OrdinalIgnoreCase));
 
         // Step 1: Get user's projects
-        var projects = (await _projectRepository.GetByUserIdAsync(userId, isAdmin)).ToList();
+        var projects = (await _projectRepository.GetByUserIdAsync(userId, isAdmin,request.IncludeArchived)).ToList();
         var projectIds = projects.Select(p => p.Id).ToList();
 
         if (!projectIds.Any())

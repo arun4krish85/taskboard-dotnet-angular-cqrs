@@ -6,6 +6,13 @@
   </button>
 </div>
 
+<!-- NEW: archived toggle -->
+<div class="list-controls">
+  <mat-slide-toggle [checked]="showArchived$ | async" (change)="onToggleShowArchived()">
+    Show archived projects
+  </mat-slide-toggle>
+</div>
+
 <div class="loading-container" *ngIf="isLoading$ | async">
   <mat-spinner diameter="48"></mat-spinner>
 </div>

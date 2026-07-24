@@ -22,3 +22,8 @@ export const selectProjectsError = createSelector(
   selectProjectsState,
   state => state.error
 );
+
+export const selectShowArchived = createSelector(
+  selectProjectsState,
+  state => state.isarchived
+);

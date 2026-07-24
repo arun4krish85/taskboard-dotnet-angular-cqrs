@@ -1,7 +1,10 @@
 import { createAction, props } from '@ngrx/store';
 import { Project, ProjectDetail } from '../../core/models/project.model';
 
-export const loadProjects = createAction('[Projects] Load Projects');
+export const loadProjects = createAction(
+  '[Projects] Load Projects',
+  props<{ includeArchived: boolean }>() 
+);
 
 export const loadProjectsSuccess = createAction(
   '[Projects] Load Projects Success',
@@ -44,3 +47,37 @@ export const createProjectFailure = createAction(
 );
 
 export const clearSelectedProject = createAction('[Projects] Clear Selected Project');
+
+export const archiveProject = createAction(
+  '[Projects] Archive Project',
+  props<{ projectId: string }>()
+);
+
+export const archiveProjectSuccess = createAction(
+  '[Projects] Archive Project Success',
+  props<{ projectId: string }>()
+);
+
+export const archiveProjectFailure = createAction(
+  '[Projects] Archive Project Failure',
+  props<{ error: string }>()
+);
+
+export const unarchiveProject = createAction(
+  '[Projects] Unarchive Project',
+  props<{ projectId: string }>()
+);
+
+export const unarchiveProjectSuccess = createAction(
+  '[Projects] Unarchive Project Success',
+  props<{ projectId: string }>()
+);
+
+export const unarchiveProjectFailure = createAction(
+  '[Projects] Unarchive Project Failure',
+  props<{ error: string }>()
+);
+export const toggleShowArchived = createAction(
+  '[Projects] Toggle Show Archived'
+);
+  

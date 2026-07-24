@@ -21,6 +21,26 @@
         <mat-icon>view_kanban</mat-icon>
         Board
       </button>
+      <button
+        mat-stroked-button
+        color="warn"
+        *ngIf="!project.isArchived"
+        (click)="onArchive(project.id)"
+      >
+        <mat-icon>archive</mat-icon>
+        Archive
+
+      </button>
+      <button
+        mat-stroked-button
+        color="primary"
+        *ngIf="project.isArchived"
+        (click)="onUnarchive(project.id)"
+      >
+        <mat-icon>unarchive</mat-icon>
+        Unarchive
+      </button>
+
     </div>
   </div>
 

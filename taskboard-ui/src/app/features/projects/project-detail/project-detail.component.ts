@@ -10,7 +10,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { AppState } from '../../../store/app.state';
-import { loadProject, clearSelectedProject } from '../../../store/projects/projects.actions';
+import { loadProject, clearSelectedProject, archiveProject,unarchiveProject } from '../../../store/projects/projects.actions';
 import {
   selectSelectedProject,
   selectProjectsLoading,
@@ -84,6 +84,14 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
     });
   }
 
+ onArchive(projectId: string): void {
+  this.store.dispatch(archiveProject({ projectId }));
+  }
+
+  onUnarchive(projectId: string): void {
+    this.store.dispatch(unarchiveProject({ projectId }));
+  }
+
   onRemoveMember(userId: string): void {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '360px',
@@ -94,7 +102,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
         cancelLabel: 'Cancel'
       }
     });
-
+   
     dialogRef.afterClosed().pipe(takeUntil(this.destroy$)).subscribe(confirmed => {
       if (confirmed) {
         this.projectService
